@@ -22,6 +22,43 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int i,j,k,kb;
+    int a,b,c,d,e,f,g,h,x;
+    /* Reuse an eight-row B tile across output rows; keep eight sums local. */
+    if (N % 8 == 0) {
+        for(j=0;j<N;j+=8) for(kb=0;kb<M;kb+=8) for(i=0;i<N;++i) {
+            if(kb==0) a=b=c=d=e=f=g=h=0;
+            else {
+                a=C[i][j]; b=C[i][j+1]; c=C[i][j+2]; d=C[i][j+3];
+                e=C[i][j+4]; f=C[i][j+5]; g=C[i][j+6]; h=C[i][j+7];
+            }
+            for(k=kb;k<M && k<kb+8;++k) {
+                x=A[i][k];
+                a+=x*B[k][j]; b+=x*B[k][j+1]; c+=x*B[k][j+2]; d+=x*B[k][j+3];
+                e+=x*B[k][j+4]; f+=x*B[k][j+5]; g+=x*B[k][j+6]; h+=x*B[k][j+7];
+            }
+            C[i][j]=a; C[i][j+1]=b; C[i][j+2]=c; C[i][j+3]=d;
+            C[i][j+4]=e; C[i][j+5]=f; C[i][j+6]=g; C[i][j+7]=h;
+        }
+        return;
+    }
+    for(i=0;i<N;++i) {
+        for(j=0;j+7<N;j+=8) {
+            a=b=c=d=e=f=g=h=0;
+            for(k=0;k<M;++k) {
+                x=A[i][k];
+                a+=x*B[k][j]; b+=x*B[k][j+1]; c+=x*B[k][j+2]; d+=x*B[k][j+3];
+                e+=x*B[k][j+4]; f+=x*B[k][j+5]; g+=x*B[k][j+6]; h+=x*B[k][j+7];
+            }
+            C[i][j]=a; C[i][j+1]=b; C[i][j+2]=c; C[i][j+3]=d;
+            C[i][j+4]=e; C[i][j+5]=f; C[i][j+6]=g; C[i][j+7]=h;
+        }
+        for(;j<N;++j) {
+            a=0;
+            for(k=0;k<M;++k) a+=A[i][k]*B[k][j];
+            C[i][j]=a;
+        }
+    }
 }
 
 /*
